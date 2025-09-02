@@ -1,0 +1,71 @@
+# Matformer-MoE モデル設定
+# @package model
+
+# ベースモデル設定
+base_model:
+  name: "google/mt5-small"
+  config_name: null
+  tokenizer_name: null
+  cache_dir: null
+  model_revision: "main"
+  use_auth_token: false
+
+# アーキテクチャ設定
+architecture:
+  # MoE設定
+  moe:
+    num_experts: 8
+    top_k: 2
+    load_balance_loss_coef: 0.01
+    expert_capacity_factor: 1.0
+    router_type: "linear" # linear, learned_top_k
+
+  # Matformer設定
+  matformer:
+    d_ff_list: [2048, 1024, 512] # Full, Medium, Small
+    granularity_names: ["full", "medium", "small"]
+    dropout_rate: 0.1
+    use_bias: false
+
+  # 層設定
+  layers:
+    num_encoder_layers: null # baseモデルから継承
+    num_decoder_layers: null # baseモデルから継承
+    replace_all_ffn: true # 全FFN層をMoEに置換
+
+# 訓練特有設定
+training_specific:
+  # 損失関数の重み
+  loss_weights:
+    translation_loss: 1.0
+    load_balance_loss: 1.0
+    matformer_loss: 1.0
+
+  # 粒度サンプリング戦略
+  granularity_sampling:
+    strategy: "uniform" # uniform, weighted, curriculum
+    curriculum_schedule: null # curriculumの場合の学習スケジュール
+    weights: [0.5, 0.3, 0.2] # weightedの場合の重み [full, medium, small]
+
+# モデル初期化
+initialization:
+  init_from_pretrained: true
+  freeze_embeddings: false
+  freeze_encoder: false
+  freeze_decoder: false
+  expert_init_strategy: "copy_ffn" # copy_ffn, random, pretrained_subset
+
+# 最適化設定
+optimization:
+  gradient_checkpointing: true
+  use_cache: false # 推論時のみTrue
+  torch_compile: false
+
+# 推論設定
+inference:
+  default_granularity: 0 # デフォルトの粒度 (0=full)
+  beam_size: 4
+  max_length: 512
+  min_length: 10
+  length_penalty: 0.6
+  no_repeat_ngram_size: 3

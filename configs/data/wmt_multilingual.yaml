@@ -1,0 +1,86 @@
+# データ設定
+# @package data
+
+# データセット設定
+dataset:
+  name: "wmt"
+  config_name: "de-en" # ドイツ語-英語
+  train_split: "train"
+  validation_split: "validation"
+  test_split: "test"
+
+  # 追加データセット (多言語対応)
+  additional_datasets:
+    - name: "wmt"
+      config_name: "fr-en"
+      weight: 1.0
+    - name: "wmt"
+      config_name: "es-en"
+      weight: 1.0
+    - name: "wmt"
+      config_name: "it-en"
+      weight: 0.8
+
+# データ前処理
+preprocessing:
+  # トークナイゼーション
+  tokenization:
+    max_source_length: 256
+    max_target_length: 256
+    padding: "max_length" # max_length, longest, do_not_pad
+    truncation: true
+
+  # データフィルタリング
+  filtering:
+    min_length: 5
+    max_length: 512
+    min_ratio: 0.3 # source/target長さの最小比率
+    max_ratio: 3.0 # source/target長さの最大比率
+
+  # データ拡張
+  augmentation:
+    enabled: false
+    back_translation: false
+    paraphrasing: false
+
+# 言語ペア設定
+language_pairs:
+  source_languages: ["de", "fr", "es", "it"]
+  target_languages: ["en"]
+  direction: "many_to_one" # one_to_one, one_to_many, many_to_one, many_to_many
+
+# キャッシュ設定
+caching:
+  cache_dir: "data/cache"
+  use_cache: true
+  overwrite_cache: false
+
+# サンプリング設定 (多言語)
+sampling:
+  strategy: "proportional" # uniform, proportional, temperature
+  temperature: 1.0 # temperatureサンプリング用
+  max_samples_per_language: null
+
+# 検証データ設定
+validation:
+  validation_size: 5000 # サンプル数
+  test_size: 2000
+  stratify: true # 言語別に層化サンプリング
+
+# 特殊設定
+special_settings:
+  # 低リソース言語対応
+  low_resource_boost: true
+  low_resource_threshold: 10000 # サンプル数閾値
+  low_resource_weight: 2.0 # 重み付け倍率
+
+  # ドメイン設定
+  domain_adaptation: false
+  domains: []
+
+# データローダー設定
+dataloader:
+  shuffle_train: true
+  drop_last_train: true
+  pin_memory: true
+  prefetch_factor: 2

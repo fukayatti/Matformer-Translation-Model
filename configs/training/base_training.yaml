@@ -1,0 +1,99 @@
+# 訓練設定
+# @package training
+
+# オプティマイザ設定
+optimizer:
+  name: "adamw"
+  lr: 5e-5
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# 学習率スケジューラ
+lr_scheduler:
+  name: "linear_with_warmup" # linear_with_warmup, cosine, constant
+  warmup_steps: 1000
+  warmup_ratio: 0.1 # warmup_stepsが指定されていない場合
+
+# 訓練パラメータ
+training:
+  num_epochs: 5
+  max_steps: null # 指定されている場合はepochsより優先
+
+  # バッチサイズ設定
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 16
+  gradient_accumulation_steps: 4
+  effective_batch_size: 32 # per_device * accumulation * num_devices
+
+  # 評価設定
+  eval_strategy: "steps" # steps, epoch, no
+  eval_steps: 500
+  eval_accumulation_steps: null
+
+  # 保存設定
+  save_strategy: "steps" # steps, epoch, no
+  save_steps: 1000
+  save_total_limit: 3
+
+  # 早期停止
+  early_stopping:
+    enabled: true
+    patience: 5
+    metric: "eval_bleu"
+    mode: "max" # max, min
+    min_delta: 0.001
+
+# データローダー設定
+dataloader:
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+
+# Accelerate設定 (T4 GPU最適化)
+accelerate:
+  mixed_precision: "fp16"
+  gradient_accumulation_steps: 4
+
+  # 分散設定
+  distributed_type: "NO" # NO, MULTI_GPU, FSDP, DEEPSPEED
+
+  # メモリ最適化
+  dataloader_config:
+    split_batches: false
+    dispatch_batches: false
+
+  # その他
+  deepspeed_config_file: null
+  fsdp_config: null
+
+# ログ設定
+logging:
+  log_every_n_steps: 10
+  log_grad_norm: true
+  log_learning_rate: true
+  log_loss_components: true # 各損失成分を個別記録
+
+# 検証設定
+validation:
+  compute_metrics: true
+  metric_names: ["bleu", "rouge", "meteor"]
+
+  # デバッグ設定
+  debug:
+    overfit_small_batch: false
+    limit_train_samples: null
+    limit_eval_samples: null
+
+# メモリ効率化
+memory_optimization:
+  gradient_checkpointing: true
+  cpu_offload: false
+  use_8bit_optimizer: false # bitsandbytes
+
+# 正則化
+regularization:
+  dropout: 0.1
+  label_smoothing: 0.1
+  max_grad_norm: 1.0 # gradient clipping

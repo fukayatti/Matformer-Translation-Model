@@ -1,0 +1,46 @@
+# ベース設定ファイル for Matformer-MoE
+defaults:
+  - _self_
+  - model: matformer_moe
+  - training: base_training
+  - data: wmt_multilingual
+
+# 実験設定
+experiment:
+  name: "matformer_moe_base"
+  description: "Base Matformer-MoE experiment on T4 GPU"
+  tags: ["matformer", "moe", "multilingual", "translation"]
+
+# ログ設定
+logging:
+  use_wandb: true
+  project_name: "matformer-moe"
+  log_dir: "logs"
+  log_level: "INFO"
+
+# ハードウェア設定
+hardware:
+  device: "auto" # auto, cuda, cpu
+  mixed_precision: "fp16" # fp16, bf16, fp32
+  compile_model: false # PyTorch 2.0 compile
+
+# チェックポイント設定
+checkpointing:
+  save_dir: "checkpoints"
+  save_every_n_steps: 1000
+  keep_best_n: 3
+  metric_for_best: "eval_bleu"
+
+# 環境設定
+environment:
+  seed: 42
+  deterministic: true
+  num_workers: 4
+
+# Hydra設定
+hydra:
+  run:
+    dir: experiments/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: experiments/sweeps/${experiment.name}
+    subdir: ${hydra:job.num}
